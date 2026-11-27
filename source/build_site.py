@@ -132,7 +132,11 @@ def head_block(title, desc, url, image, page_post=None, noindex=False):
 <title>{t}</title>
 <meta name="description" content="{d}">
 <link rel="canonical" href="{url}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/site/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/img/site/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/img/site/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="今晚住這裡">
+<meta name="application-name" content="今晚住這裡">
 <meta property="og:type" content="{'article' if page_post else 'website'}">
 <meta property="og:site_name" content="{html.escape(SITE_NAME)}">
 <meta property="og:title" content="{t}">
