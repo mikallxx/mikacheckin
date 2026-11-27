@@ -127,10 +127,14 @@ def post_entry(pid, s, old_tags):
         p["coverImg"] = f"img/{pid}/01.jpg"
         p["cover"] = f"img/{pid}/01_s.jpg" if (ROOT / "img" / pid / "01_s.jpg").exists() else p["coverImg"]
         cr = re.sub(r"^照片提供[:：]\s*", "", plain(s.get("photoCredit")))
+        if not cr: cr = CREDIT_DEFAULT.get(pid, "")
         if cr and not re.search(r"自己|自拍|Mika", cr): p["credit"] = html.escape(cr, quote=False)
     render = HANDMADE.get(pid, "renderSimple")
     body = ", ".join(f"{k}:{js(v)}" for k, v in p.items())
     return f"  {{ {body}, render:{render} }},"
+
+# 商家已同意、照片全由商家提供的住宿（後台「照片來源」沒填時也自動標註）
+CREDIT_DEFAULT = {"yunxiu": "雲岫海景渡假會館"}
 
 def default_ask(s):
     t = f"您好，我是從「Mika今晚住這裡」看到{s['name'].strip()}的資訊！\n\n想詢問＿＿月＿＿日\n＿＿位大人、＿＿位小孩，是否還有空房？"
