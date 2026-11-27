@@ -145,7 +145,7 @@ def head_block(title, desc, url, image, page_post=None, noindex=False):
 <meta property="og:image" content="{DOMAIN}/{image}">
 <meta name="twitter:card" content="summary_large_image">
 {'<meta name="robots" content="noindex">' if noindex else ''}
-<style>.preview-only{{display:none!important}}</style>
+<style>html body .preview-only,html body .preview-only.proto{{display:none!important}}</style>
 <script>{js}</script>"""
 
 
