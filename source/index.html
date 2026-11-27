@@ -1366,6 +1366,19 @@
   /* 雲岫封面：卡片 16:9 裁切時建築置中偏上 */
   .thumb img[src*="img/yunxiu/"]{object-position:50% 35%}
   .thumb img[src*="img/caosu/"]{object-position:50% 70%}
+
+  /* 11-28 Google 評分白卡 */
+  .lx-gs{background:#fff;border-radius:14px;padding:16px;margin-top:14px}
+  .lx-gs-r{display:flex;align-items:center;gap:14px}
+  .lx-gs-r>b{font-family:var(--lx-serif);font-weight:900;font-size:42px;line-height:1;color:#171717;background:none}
+  .lx-gs-st{color:#F4B400;font-size:16px;letter-spacing:2px}
+  .lx-gs-st i{font-style:normal;color:#D9D9D4}
+  .lx-gs small{display:block;font-size:13px;color:#525252;line-height:1.5}
+  .lx-gs small.d{color:#888;font-size:12px}
+  .a-body .lx-gs-btn{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:14px;border-radius:12px;background:#171717;color:#fff!important;font-size:14.5px;font-weight:700;text-decoration:none!important}
+  .lx-gs-only{background:none;padding:0}
+  .lx-gs-only .lx-gs-btn{margin-top:4px}
+  @media (hover:hover){.a-body .lx-gs-btn:hover{background:#333}}
 </style>
 <link rel="icon" href="img/site/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/site/apple-touch-icon.png">
@@ -2644,20 +2657,23 @@ function relayout(art, p){
   if(more.length||map){
     const det=mk("details","lx-more"); det.innerHTML=`<summary>查看完整住宿資訊<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="lx-more-b"></div>`;
     const mb=det.querySelector(".lx-more-b"); more.forEach(n=>mb.appendChild(n));
-    const mapA=map?` <a class="lx-maplink" href="${map}" target="_blank" rel="noopener">開啟地圖</a>`:"";
-    let mapDone=false;
     mb.querySelectorAll("table.tbl").forEach(t=>{
       const dl=mk("dl","lx-detail");
       t.querySelectorAll("tr").forEach(tr=>{ const c=tr.querySelectorAll("td,th"); if(c.length<2) return;
-        const k=c[0].textContent.trim(), isAddr=/地址|位置/.test(k)&&!mapDone; if(isAddr) mapDone=true;
-        dl.insertAdjacentHTML("beforeend",`<div><dt>${esc(k)}</dt><dd>${c[1].innerHTML}${isAddr?mapA:""}</dd></div>`); });
+        dl.insertAdjacentHTML("beforeend",`<div><dt>${esc(c[0].textContent.trim())}</dt><dd>${c[1].innerHTML}</dd></div>`); });
       t.replaceWith(dl);
     });
+    /* 11-28 Mika：Google 評分白卡（大分數＋黃色星星＋評論數），下方黑底「在 Google 地圖看評論」；地圖連結全頁只留這一個 */
+    let gs=null;
     mb.querySelectorAll(".gscore").forEach(g=>{
-      const sc=(g.querySelector("b")||{}).textContent||"", em=g.querySelector("em"), meta=em?em.textContent.replace(/\s+/g," ").trim():"";
-      g.replaceWith(mk("p","lx-rate",`<span class="nw">Google 評分 <b>${esc(sc)}</b></span>${meta?meta.split("・").map(t=>`・<span class="nw">${esc(t)}</span>`).join(""):""}`));
+      const sc=((g.querySelector("b")||{}).textContent||"").trim(), em=g.querySelector("em"), parts=em?em.textContent.replace(/\s+/g," ").trim().split("・").map(t=>t.trim()).filter(Boolean):[];
+      const cnt=parts.find(t=>/評論/.test(t))||"", dt=parts.find(t=>/查詢/.test(t))||"";
+      const n=parseFloat(sc)||0, full=Math.round(n);
+      gs=mk("div","lx-gs",`<div class="lx-gs-r"><b>${esc(sc)}</b><div><span class="lx-gs-st" aria-label="${esc(sc)} 顆星">${"★".repeat(full)}<i>${"★".repeat(Math.max(0,5-full))}</i></span><small>Google 評分${cnt?"・"+esc(cnt):""}</small>${dt?`<small class="d">${esc(dt)}</small>`:""}</div></div>`);
+      g.replaceWith(gs);
     });
-    if(map&&!mapDone) mb.appendChild(mk("p","lx-rate",`<a class="lx-maplink" href="${map}" target="_blank" rel="noopener">開啟地圖</a>`));
+    if(map){ const btn=`<a class="lx-gs-btn" href="${map}" target="_blank" rel="noopener">${gs?"在 Google 地圖看評論":"開啟 Google 地圖"} ↗</a>`;
+      if(gs){ gs.insertAdjacentHTML("beforeend",btn); mb.appendChild(gs); } else mb.appendChild(mk("div","lx-gs lx-gs-only",btn)); }
     info.appendChild(det);
   }
   if(info.children.length) frag.appendChild(info);
