@@ -138,7 +138,7 @@ def post_entry(pid, s, old_tags):
 NAME_FIX = {"r9": [("R9 貨櫃屋", "HOTEL R9 The Yard")]}
 
 # 商家已同意、照片全由商家提供的住宿（後台「照片來源」沒填時也自動標註）
-CREDIT_DEFAULT = {"yunxiu": "雲岫海景渡假會館"}
+CREDIT_DEFAULT = {}  # 雲岫 11-28 改用 Mika 自拍照（浮水印），不再標照片提供
 
 def default_ask(s):
     t = f"您好，我是從「Mika今晚住這裡」看到{s['name'].strip()}的資訊！\n\n想詢問＿＿月＿＿日\n＿＿位大人、＿＿位小孩，是否還有空房？"

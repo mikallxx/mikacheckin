@@ -34,7 +34,7 @@ POSTS = [
         "id": "yunxiu",
         "title": "雲岫海景渡假會館｜宜蘭海景包棟民宿，看得到龜山島，折扣碼享 65 折",
         "desc": "整棟五間房、最多住 14 人，看得到海景和龜山島，有 25 米海景泳池。輸入折扣碼享 65 折。",
-        "image": "img/site/cover.jpg",
+        "image": "img/yunxiu/01.jpg",
         "draft": True,
     },
     {
@@ -55,14 +55,14 @@ POSTS = [
         "id": "hanyu",
         "title": "瀚寓酒店｜台北住宿，房間就能看到 101，附開放式廚房",
         "desc": "房間就能直接看到台北 101，空間寬敞還有開放式廚房，鄰近新光三越和捷運。",
-        "image": "img/site/cover.jpg",
+        "image": "img/hanyu/01.jpg",
         "draft": True,
     },
     {
         "id": "yuguang",
         "title": "餘光民宿｜台南安平漁光島，榻榻米房、早餐喝牛肉湯",
         "desc": "一進門就是大片榻榻米，還能騎腳踏車去海邊看夕陽，隔天早餐喝得到台南牛肉湯。",
-        "image": "img/site/cover.jpg",
+        "image": "img/yuguang/01.jpg",
         "draft": True,
     },
     {
