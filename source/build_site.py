@@ -17,11 +17,10 @@ HOME_DESC = "Mika 的住宿開箱攻略：看完 IG 影片，在這裡看房型�
 # posts that are live (title / description / cover for share previews)
 POSTS = [
     {
-        "id": "pabohou",
-        "title": "帕鉑候工所｜高雄大港橋、駁二住宿，輕軌站就在附近",
+        "id": "Papoaharbor",
+        "title": "帕鉑候工所｜高雄鹽埕超高評價親子飯店！港務局宿舍改造的復古工業風旅店",
         "desc": "位置在大港橋、駁二一帶，輕軌站就在附近，搭車移動很方便。",
-        "image": "img/site/cover.jpg",
-        "draft": True,
+        "image": "img/Papoaharbor/01.jpg",
     },
     {
         "id": "xushu",
@@ -35,7 +34,6 @@ POSTS = [
         "title": "雲岫海景渡假會館｜宜蘭海景包棟民宿，看得到龜山島，折扣碼享 65 折",
         "desc": "整棟五間房、最多住 14 人，看得到海景和龜山島，有 25 米海景泳池。輸入折扣碼享 65 折。",
         "image": "img/yunxiu/01.jpg",
-        "draft": True,
     },
     {
         "id": "paboshe",
@@ -103,16 +101,14 @@ POSTS = [
     {
         "id": "hakuna",
         "title": "哈庫納馬塔塔｜宜蘭市包棟民宿，全台唯一非洲風格",
-        "desc": "宜蘭市包棟民宿哈庫納馬塔塔，全台唯一非洲風格，附 Mika 開箱影片與專屬折扣碼。",
+        "desc": "2026新開幕全台唯一非洲風格民宿，體驗不同的住宿空間",
         "image": "img/hakuna/01.jpg",
-        "draft": True,
     },
     {
         "id": "guipu",
-        "title": "歸樸森活露營區｜嘉義懶人露營，免帶裝備、夕陽超美",
-        "desc": "嘉義歸樸森活露營區入住心得：不用帶任何裝備的懶人營區，傍晚夕陽非常漂亮，附 Mika 開箱影片。",
+        "title": "歸樸森活露營區｜嘉義懶人露營，免帶裝備、超美夕陽",
+        "desc": "不用帶任何裝備的懶人營區，傍晚的夕陽非常漂亮。照片和詳細介紹整理中。",
         "image": "img/guipu/01.jpg",
-        "draft": True,
     },
     {
         "id": "hangwang",

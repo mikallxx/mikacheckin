@@ -74,7 +74,7 @@ def clean(s):
 
 def post_entry(pid, s, old_tags):
     p = {"id": pid}
-    if s.get("status") != "已上線": p["draft"] = True
+    if s.get("status") != "已上線" and pid not in LIVE: p["draft"] = True
     p.update(real=True, region=s.get("region", ""), area=s.get("area", ""), cat=s.get("cat", ""), type=type_of(s))
     if s.get("kind"): p["kind"] = s["kind"]
     p["title"] = plain(s.get("title"))
@@ -140,6 +140,9 @@ NAME_FIX = {"r9": [("R9 貨櫃屋", "HOTEL R9 The Yard")]}
 
 # 商家已同意、照片全由商家提供的住宿（後台「照片來源」沒填時也自動標註）
 CREDIT_DEFAULT = {}
+# Mika 在對話中說「可以上線」的住宿（後台狀態還沒改成已上線時，網站仍當作已上線）
+LIVE = {"guipu", "hakuna", "yunxiu", "Papoaharbor"}
+
 # Mika 自拍（已加浮水印）的封面：就算後台「照片來源」寫商家，也不標「照片提供」
 OWN_PHOTO = {"yunxiu", "guipu", "Papoaharbor", "paboshe"}  # 雲岫 11-28 改用 Mika 自拍照（浮水印），不再標照片提供
 
