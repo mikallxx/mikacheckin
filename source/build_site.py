@@ -76,7 +76,7 @@ POSTS = [
         "id": "caosu",
         "title": "草宿 Auto 智旅｜南投草屯無人旅店，24 小時自助入住",
         "desc": "草屯市區新開幕的無人旅店，24 小時自助入住，很適合喜歡自在入住的 I 人。",
-        "image": "img/site/cover.jpg",
+        "image": "img/caosu/01.jpg",
         "draft": True,
     },
     {
