@@ -78,6 +78,7 @@ def post_entry(pid, s, old_tags):
     p.update(real=True, region=s.get("region", ""), area=s.get("area", ""), cat=s.get("cat", ""), type=type_of(s))
     if s.get("kind"): p["kind"] = s["kind"]
     p["title"] = plain(s.get("title"))
+    for old, new in NAME_FIX.get(pid, []): p["title"] = p["title"].replace(old, new)
     p["excerpt"] = plain(s.get("excerpt"))
     p["tags"] = old_tags or [x for x in [s.get("region"), s.get("area"), s.get("cat")] if x]
     p["textCover"] = s.get("cover") or ["#F2C230", "#C98A1A", "#4A3410"]
@@ -132,6 +133,9 @@ def post_entry(pid, s, old_tags):
     render = HANDMADE.get(pid, "renderSimple")
     body = ", ".join(f"{k}:{js(v)}" for k, v in p.items())
     return f"  {{ {body}, render:{render} }},"
+
+# 正式名稱修正（後台還是舊名稱時，網站自動換成正式名稱）
+NAME_FIX = {"r9": [("R9 貨櫃屋", "HOTEL R9 The Yard")]}
 
 # 商家已同意、照片全由商家提供的住宿（後台「照片來源」沒填時也自動標註）
 CREDIT_DEFAULT = {"yunxiu": "雲岫海景渡假會館"}

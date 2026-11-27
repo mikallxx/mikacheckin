@@ -88,9 +88,9 @@ POSTS = [
     },
     {
         "id": "r9",
-        "title": "R9 貨櫃屋｜沖繩宇流麻市貨櫃屋飯店，乾淨安靜的獨立客房",
+        "title": "HOTEL R9 The Yard｜沖繩宇流麻市貨櫃屋飯店，乾淨安靜的獨立客房",
         "desc": "乾淨、安靜的獨立貨櫃屋客房，每天有人協助簡單打掃，適合自駕自由行。",
-        "image": "img/site/cover.jpg",
+        "image": "img/r9/01.jpg",
         "draft": True,
     },
     {
