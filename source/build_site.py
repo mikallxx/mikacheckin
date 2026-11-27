@@ -69,7 +69,7 @@ POSTS = [
         "id": "lvju",
         "title": "旅居文旅｜台中住宿，70 吋大電視、24 小時免費零食咖啡",
         "desc": "房間乾淨舒服，有 70 吋超大電視，大廳 24 小時有免費零食和咖啡。",
-        "image": "img/site/cover.jpg",
+        "image": "img/lvju/01.jpg",
         "draft": True,
     },
     {
