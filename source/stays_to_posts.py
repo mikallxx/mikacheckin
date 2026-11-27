@@ -87,6 +87,7 @@ def post_entry(pid, s, old_tags):
     if s.get("photo") in ("缺照片", "等商家授權"): p["soon"] = True
     for k in ("code", "lineUrl", "lineId", "video", "gRating", "gCount", "gDate", "mapUrl", "website", "breakfast", "priceDate", "priceLevel"):
         if ok(s.get(k)): p[k] = str(s[k]).strip()
+    if pid in LINE_FIX: p["lineUrl"] = LINE_FIX[pid]
     for k in ("codeNote", "price", "roomsIntro", "spaces", "facilityText", "kitchen", "breakfastText", "dinner", "nearbyIntro", "priceBtn"):
         if ok(s.get(k)): p[k] = md(s[k])
     if ok(s.get("codeCond")): p["codeCond"] = md(s["codeCond"]).rstrip("。")
@@ -140,6 +141,9 @@ NAME_FIX = {"r9": [("R9 貨櫃屋", "HOTEL R9 The Yard")]}
 
 # 商家已同意、照片全由商家提供的住宿（後台「照片來源」沒填時也自動標註）
 CREDIT_DEFAULT = {}
+# LINE 連結修正（後台連結填錯時，網站以這裡為準）
+LINE_FIX = {"guipu": "https://line.me/R/ti/p/@gp123"}
+
 # Mika 在對話中說「可以上線」的住宿（後台狀態還沒改成已上線時，網站仍當作已上線）
 LIVE = {"guipu", "hakuna", "yunxiu", "Papoaharbor"}
 
