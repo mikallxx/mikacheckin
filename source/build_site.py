@@ -41,7 +41,7 @@ POSTS = [
         "id": "paboshe",
         "title": "帕鉑舍旅｜高雄車站走路 3 分鐘，四人住一人不到 600 元",
         "desc": "距離高雄車站走路只要 3 分鐘，四人入住平均一人不到 600 元，公共空間免費提供咖啡和點心。",
-        "image": "img/site/cover.jpg",
+        "image": "img/paboshe/01.jpg",
         "draft": True,
     },
     {
@@ -111,7 +111,7 @@ POSTS = [
         "id": "guipu",
         "title": "歸樸森活露營區｜嘉義懶人露營，免帶裝備、夕陽超美",
         "desc": "嘉義歸樸森活露營區入住心得：不用帶任何裝備的懶人營區，傍晚夕陽非常漂亮，附 Mika 開箱影片。",
-        "image": "img/site/cover.jpg",
+        "image": "img/guipu/01.jpg",
         "draft": True,
     },
     {
