@@ -2509,19 +2509,29 @@ const LX_EXTRA = {
     code:"MIKA888", codeNote:'包棟定價 <strong class="off">75 折</strong>', codeCond:"暑假、週六、連假及春節期間不適用",
     lineUrl:"https://lin.ee/qnUxp3X", lineId:"@hope2795", website:"https://tw-bnb.com/web/hopeful/", host:"民宿",
     mapUrl:"https://maps.app.goo.gl/iErNHsiGQupGAaUs6",
-    key:[["可住人數","8～22 人"],["房間配置","三層樓六間房，一樓兩間雙人房"],["衛浴","每間房都有獨立衛浴"]]
+    key:[["可住人數","8～22 人"],["房間配置","雙人房×2、四人房×3、六人房×1"],["衛浴","每間房都有獨立衛浴"]]
   }
 };
 const LX_KEYS = { "民宿":[["房型","room"],["入住人數","capacity"],["早餐","breakfast"]],
   "包棟民宿":[["可住人數","capacity"],["房間配置","room"],["衛浴","bath"]],
   "飯店旅館":[["入住房型","room"],["交通","transport"],["停車","parking"]],
   "露營":[["帳型","tent"],["每帳人數","capacity"],["裝備","gear"]] };
+/* 11-28 Mika：房間配置統一寫成「四人房×4、雙人房×2」，不分樓層 */
+function lxRoomCount(rows){
+  const N={"一":1,"兩":2,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10}, cnt={}, order=[];
+  const add=(t,n)=>{ if(!(t in cnt)){cnt[t]=0;order.push(t);} cnt[t]+=n; };
+  let ok=true;
+  rows.forEach(r=>{ const t=String(r.type||"").replace(/<[^>]+>/g,""); let hit=false;
+    t.replace(/(\d+|[一兩二三四五六七八九十])\s*間\s*([^\d、，,\s間]*?房)/g,(m,n,k)=>{ add(k,+n||N[n]||1); hit=true; return m; });
+    if(!hit){ const f=String(r.floor||""); if(/房$/.test(f)) add(f,1); else if(/房$/.test(t)) add(t,1); else ok=false; } });
+  return ok&&order.length?order.map(k=>`${k}×${cnt[k]}`).join("、"):rows.map(r=>r.type).filter(Boolean).join("、");
+}
 function lxKeyFacts(p){
   const x=LX_EXTRA[p.id]||{}; if(x.key) return x.key;
   const info=Object.fromEntries(p.info||[]), strip=s=>String(s||"").replace(/<[^>]+>/g,"").trim();
   const v={
     capacity:p.capacity||info["人數"]||info["可住人數"],
-    room:info["入住房型"]||(p.roomRows&&p.roomRows.length?p.roomRows.map(r=>r.type?((p.roomRows.length>1&&r.floor?r.floor+" ":"")+r.type):"").filter(Boolean).join("、"):"")||info["房間"]||strip(p.roomsIntro),
+    room:info["入住房型"]||(p.roomRows&&p.roomRows.length?lxRoomCount(p.roomRows):"")||info["房間"]||strip(p.roomsIntro),
     breakfast:p.breakfastInfo||p.breakfast||info["早餐"]||info["餐點"],
     bath:p.bath||"", transport:p.transport||"", parking:p.parkingText||info["停車"],
     tent:p.tent||((p.kind||"").replace(/（.*?）/g,"")||""), gear:/免帶裝備|免裝備/.test((p.kind||"")+(p.title||""))?"免帶裝備，人到就能住":""
