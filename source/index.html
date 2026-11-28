@@ -1378,6 +1378,7 @@
   .lx-gs-only .lx-gs-btn{margin-top:4px}
   @media (hover:hover){.a-body .lx-gs-btn:hover{background:#333}}
   .thumb img[src*="img/Papoaharbor/"]{object-position:50% 30%}
+  .a-body .video-card.lx-vc-top{margin-top:14px!important}
 </style>
 <link rel="icon" href="img/site/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/site/apple-touch-icon.png">
@@ -2645,6 +2646,8 @@ function relayout(art, p){
   frag.appendChild(mk("p","lx-byline","文／Mika"));
   /* 2 首圖 */
   if(cover){ cover.classList.add("lx-cover"); frag.appendChild(cover); }
+  /* 11-28 Mika：開箱影片卡移到首圖正下方 */
+  intro.filter(el=>el.matches(".video-card")).forEach(v=>{ v.classList.add("lx-vc-top"); frag.appendChild(v); });
   /* 3 住宿資訊：最多三項＋展開完整資訊 */
   const keys=lxKeyFacts(p).slice(0,3);
   const info=mk("section","lx-info"); info.setAttribute("aria-label","住宿資訊");
@@ -2682,7 +2685,7 @@ function relayout(art, p){
   frag.appendChild(toc);
   const put=(title,nodes,h2)=>{ if(!nodes.length&&!h2) return; const sec=mk("section","lx-sec-a"); const hh=h2||mk("h2"); if(title) hh.textContent=title; sec.appendChild(hh); nodes.forEach(n=>sec.appendChild(n)); frag.appendChild(sec); };
   /* 5 入住心得 */
-  if(intro.length) put("入住心得",intro);
+  { const it=intro.filter(el=>!el.matches(".video-card")); if(it.length) put("入住心得",it); }
   /* 6 房型與空間 */
   if(rooms){ put(/營帳/.test(rooms.h.textContent)?"營帳與衛浴":"房型與空間",rooms.nodes,rooms.h); const rs=frag.lastChild; lxOtherTab(rs); if(intro.length&&rs){ rs.classList.add("lx-after-dash"); rs.prepend(mk("div","lx-dash")); rs.firstChild.setAttribute("aria-hidden","true"); } }
   /* 7 設施及餐食 */
