@@ -2594,7 +2594,8 @@ const LX_FIC={pool:'<path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 
 const lxFicOf=t=>/泳池|游泳/.test(t)?"pool":/KTV|唱歌|卡拉/.test(t)?"mic":/麻將|桌遊|遊戲機/.test(t)?"mj":/飲料|咖啡|茶|吧|泡麵|零食/.test(t)?"cup":/兒童|親子|溜滑梯/.test(t)?"kid":/電動車|停車/.test(t)?"car":/草皮|花園|庭院/.test(t)?"grass":/烤肉|營火|火/.test(t)?"fire":/洗衣/.test(t)?"wash":/健身/.test(t)?"gym":/露台|景|陽台/.test(t)?"view":/腳踏車|單車/.test(t)?"bike":"ok";
 function lxFacGroups(p){
   const x=LX_EXTRA[p.id]||{}, cl=a=>(a||[]).map(t=>String(t||"").trim()).filter(Boolean);
-  return (x.fac||[["室內",cl(p.indoor)],["戶外",cl(p.outdoor)]]).filter(g=>g[1].length);
+  /* 後台「詳細設施」有勾選就用分類（公共設施／房內設施／休閒娛樂…），沒有才用室內／戶外 */
+  return (x.fac||(p.fac&&p.fac.length?p.fac:null)||[["室內",cl(p.indoor)],["戶外",cl(p.outdoor)]]).filter(g=>g[1].length);
 }
 function lxFacBlock(p){
   const gr=lxFacGroups(p); if(!gr.length) return null;

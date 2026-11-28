@@ -134,6 +134,14 @@ def post_entry(pid, s, old_tags):
         if not cr: cr = CREDIT_DEFAULT.get(pid, "")
         if pid in OWN_PHOTO: cr = ""
         if cr and not re.search(r"自己|自拍|Mika", cr): p["credit"] = html.escape(cr, quote=False)
+    # 詳細設施（後台點選）：{"公共設施": ["停車場（免費）", ...], ...} → [[分類, [項目]], ...]
+    FAC_ORDER = ["公共設施", "房內設施", "休閒娛樂", "餐飲", "安全", "服務", "服務語言"]
+    fac = s.get("fac") or {}
+    if isinstance(fac, dict):
+        cats = [c for c in FAC_ORDER if c in fac] + [c for c in fac if c not in FAC_ORDER]
+        fg = [[c, [html.escape(plain(t), quote=False) for t in fac[c] if plain(t)]] for c in cats]
+        fg = [g for g in fg if g[1]]
+        if fg: p["fac"] = fg
     render = HANDMADE.get(pid, "renderSimple")
     body = ", ".join(f"{k}:{js(v)}" for k, v in p.items())
     return f"  {{ {body}, render:{render} }},"
