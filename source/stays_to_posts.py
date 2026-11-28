@@ -89,6 +89,7 @@ def post_entry(pid, s, old_tags):
         if ok(s.get(k)): p[k] = str(s[k]).strip()
     if pid in LINE_FIX: p["lineUrl"] = LINE_FIX[pid]
     if pid in PHONE_FIX: p["phone"] = PHONE_FIX[pid]
+    if pid in ROOM_FIX: p["roomCount"] = ROOM_FIX[pid]
     for k in ("codeNote", "price", "roomsIntro", "spaces", "facilityText", "kitchen", "breakfastText", "dinner", "nearbyIntro", "priceBtn"):
         if ok(s.get(k)): p[k] = md(s[k])
     if ok(s.get("codeCond")): p["codeCond"] = md(s["codeCond"]).rstrip("。")
@@ -146,6 +147,8 @@ CREDIT_DEFAULT = {}
 LINE_FIX = {"guipu": "https://line.me/R/ti/p/@gp123"}
 # 電話（後台還沒有電話欄位前，先填在這裡；後台有 phone 欄位時也會讀）
 PHONE_FIX = {}
+# 房間配置（後台只有描述、沒有各房型間數時，網站以這裡為準）
+ROOM_FIX = {"yunxiu": "四人房×2、雙人房×3", "jinshi": "四人房×1、雙人房×4"}
 
 # Mika 在對話中說「可以上線」的住宿（後台狀態還沒改成已上線時，網站仍當作已上線）
 LIVE = {"guipu", "hakuna", "yunxiu", "Papoaharbor"}
