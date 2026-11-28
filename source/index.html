@@ -1107,6 +1107,10 @@
   /* 住宿資訊展開：同一塊灰底、兩欄文字 */
   .lx-more-b{padding:2px 0 6px}
   .lx-detail{margin:0}
+  .lx-info-h{font-family:var(--lx-serif);font-weight:900;font-size:19px;margin:0 0 6px!important;padding:0!important;background:none!important;color:var(--lx-ink)!important;display:block!important}
+  .lx-info-h::before{display:none!important}
+  .lx-pr-note{display:block;font-size:12px;color:var(--lx-mute)}
+  .lx-tel{color:var(--lx-ink);text-decoration:underline;text-decoration-color:var(--lx-lime);text-decoration-thickness:2px;text-underline-offset:4px}
   .lx-detail div{display:grid;grid-template-columns:100px 1fr;gap:10px;padding:7px 0;align-items:baseline}
   .lx-detail dt{font-size:14px;color:var(--lx-mute)}
   .lx-detail dd{margin:0;font-size:15px;line-height:1.6;color:var(--lx-ink)}
@@ -2517,7 +2521,7 @@ function lxKeyFacts(p){
   const info=Object.fromEntries(p.info||[]), strip=s=>String(s||"").replace(/<[^>]+>/g,"").trim();
   const v={
     capacity:p.capacity||info["人數"]||info["可住人數"],
-    room:info["入住房型"]||(p.roomRows&&p.roomRows.length?p.roomRows.map(r=>r.type).filter(Boolean).join("、"):"")||info["房間"]||strip(p.roomsIntro),
+    room:info["入住房型"]||(p.roomRows&&p.roomRows.length?p.roomRows.map(r=>r.type?((p.roomRows.length>1&&r.floor?r.floor+" ":"")+r.type):"").filter(Boolean).join("、"):"")||info["房間"]||strip(p.roomsIntro),
     breakfast:p.breakfastInfo||p.breakfast||info["早餐"]||info["餐點"],
     bath:p.bath||"", transport:p.transport||"", parking:p.parkingText||info["停車"],
     tent:p.tent||((p.kind||"").replace(/（.*?）/g,"")||""), gear:/免帶裝備|免裝備/.test((p.kind||"")+(p.title||""))?"免帶裝備，人到就能住":""
@@ -2648,27 +2652,32 @@ function relayout(art, p){
   if(cover){ cover.classList.add("lx-cover"); frag.appendChild(cover); }
   /* 11-28 Mika：開箱影片卡移到首圖正下方 */
   intro.filter(el=>el.matches(".video-card")).forEach(v=>{ v.classList.add("lx-vc-top"); frag.appendChild(v); });
-  /* 3 住宿資訊：最多三項＋展開完整資訊 */
-  const keys=lxKeyFacts(p).slice(0,3);
+  /* 3 住宿資訊（11-28 Mika：全部資訊依重要程度排；主資訊＋Mika 專屬優惠直接顯示，其餘收進「查看完整住宿資訊」） */
   const info=mk("section","lx-info"); info.setAttribute("aria-label","住宿資訊");
   const prI=lxPrice(p);
-  const keyRows=keys.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")+(prI?`<div class="lx-key-pr"><dt>參考價格</dt><dd>${prI.txt}<small>${prI.date?esc(prI.date)+" 查詢・":""}以官方為準</small></dd></div>`:"");
-  info.innerHTML=(keyRows?`<dl class="lx-keys">${keyRows}</dl>`:"");
   const more=[...(basic?basic.nodes:[])];
   const map=x.mapUrl||(body.querySelector(".gscore a")||{}).href;
-  if(more.length||map){
-    const det=mk("details","lx-more"); det.innerHTML=`<summary>查看完整住宿資訊<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="lx-more-b"></div>`;
-    const mb=det.querySelector(".lx-more-b"); more.forEach(n=>mb.appendChild(n));
-    mb.querySelectorAll("table.tbl").forEach(t=>{
-      const dl=mk("dl","lx-detail");
-      t.querySelectorAll("tr").forEach(tr=>{ const c=tr.querySelectorAll("td,th"); if(c.length<2) return;
-        dl.insertAdjacentHTML("beforeend",`<div><dt>${esc(c[0].textContent.trim())}</dt><dd>${c[1].innerHTML}</dd></div>`); });
-      /* 11-28 Mika：依重要程度排序 名稱→地址→入住退房→停車→人數→空間→早餐→房價→優惠 */
-      const RK=[/名稱/,/地址/,/入住|退房/,/停車/,/人數/,/空間|房型/,/早餐/,/房價|價格/,/優惠/];
-      const rk=d=>{ const t=d.querySelector("dt").textContent; const i=RK.findIndex(r=>r.test(t)); return i<0?RK.length:i; };
-      [...dl.children].map((d,i)=>[rk(d),i,d]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(x=>dl.appendChild(x[2]));
-      t.replaceWith(dl);
-    });
+  const mb=mk("div","lx-more-b"); more.forEach(n=>mb.appendChild(n));
+  const rows=lxKeyFacts(p).map(([k,v])=>[k,esc(v)]);
+  if(prI) rows.push(["參考價格",`${prI.txt}<small class="lx-pr-note">${prI.date?esc(prI.date)+" 查詢・":""}以官方為準</small>`]);
+  mb.querySelectorAll("table.tbl").forEach(t=>{
+    t.querySelectorAll("tr").forEach(tr=>{ const c=tr.querySelectorAll("td,th"); if(c.length<2) return; rows.push([c[0].textContent.trim(),c[1].innerHTML]); });
+    t.remove();
+  });
+  const tel=x.phone||p.phone; if(tel) rows.push(["電話",`<a class="lx-tel" href="tel:${esc(String(tel).replace(/[^0-9+]/g,""))}">${esc(tel)}</a>`]);
+  const GRP=[["人數",/人數/],["名稱",/名稱/],["地址",/地址/],["電話",/電話/],["房",/房型|房間|空間|帳型/],["入住",/入住|退房/],["停車",/停車/],["衛浴",/衛浴/],["早餐",/早餐/],["價",/房價|價格/],["優惠",/優惠/]];
+  const ORDER=["名稱","地址","電話","入住","停車","人數","房","衛浴","*","早餐","價","優惠"], SHOW=new Set(["名稱","地址","電話","入住","停車","人數","優惠"]), ONE=new Set(["名稱","地址","電話","入住","停車","人數","早餐","價","優惠"]);
+  const grp=l=>{ const m=GRP.find(([,r])=>r.test(l)); return m?m[0]:"*"; };
+  const seen=new Set(), list=[];
+  rows.forEach(([k,v],i)=>{ const g=grp(k), dk=ONE.has(g)?g:k; if(seen.has(dk)||!String(v).replace(/<[^>]+>/g,"").trim()) return; seen.add(dk); list.push({k,v,g,i}); });
+  list.sort((a,b)=>ORDER.indexOf(a.g)-ORDER.indexOf(b.g)||a.i-b.i);
+  const row=r=>`<div><dt>${esc(r.k)}</dt><dd>${r.v}</dd></div>`;
+  const top=list.filter(r=>SHOW.has(r.g)), rest=list.filter(r=>!SHOW.has(r.g));
+  info.innerHTML=`<p class="lx-info-h">住宿資訊</p>`+(top.length?`<dl class="lx-detail lx-top">${top.map(row).join("")}</dl>`:"");
+  if(rest.length) mb.insertAdjacentHTML("afterbegin",`<dl class="lx-detail">${rest.map(row).join("")}</dl>`);
+  if(mb.children.length||map){
+    const det=mk("details","lx-more"); det.innerHTML=`<summary>查看完整住宿資訊<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>`;
+    det.appendChild(mb);
     /* 11-28 Mika：Google 評分白卡（大分數＋黃色星星＋評論數），下方黑底「在 Google 地圖看評論」；地圖連結全頁只留這一個 */
     let gs=null;
     mb.querySelectorAll(".gscore").forEach(g=>{
