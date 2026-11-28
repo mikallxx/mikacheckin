@@ -2663,6 +2663,10 @@ function relayout(art, p){
       const dl=mk("dl","lx-detail");
       t.querySelectorAll("tr").forEach(tr=>{ const c=tr.querySelectorAll("td,th"); if(c.length<2) return;
         dl.insertAdjacentHTML("beforeend",`<div><dt>${esc(c[0].textContent.trim())}</dt><dd>${c[1].innerHTML}</dd></div>`); });
+      /* 11-28 Mika：依重要程度排序 名稱→地址→入住退房→停車→人數→空間→早餐→房價→優惠 */
+      const RK=[/名稱/,/地址/,/入住|退房/,/停車/,/人數/,/空間|房型/,/早餐/,/房價|價格/,/優惠/];
+      const rk=d=>{ const t=d.querySelector("dt").textContent; const i=RK.findIndex(r=>r.test(t)); return i<0?RK.length:i; };
+      [...dl.children].map((d,i)=>[rk(d),i,d]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(x=>dl.appendChild(x[2]));
       t.replaceWith(dl);
     });
     /* 11-28 Mika：Google 評分白卡（大分數＋黃色星星＋評論數），下方黑底「在 Google 地圖看評論」；地圖連結全頁只留這一個 */
