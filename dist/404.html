@@ -1129,6 +1129,30 @@
   .lx-info-h{font-family:var(--lx-serif);font-weight:900;font-size:19px;margin:0 0 6px!important;padding:0!important;background:none!important;color:var(--lx-ink)!important;display:block!important}
   .lx-info-h::before{display:none!important}
   .lx-pr-note{display:block;font-size:12px;color:var(--lx-mute)}
+  .lx-tkwrap{margin:16px 0 4px}
+  .lx-tk{display:flex;border-radius:16px;position:relative;background:#171717;color:#fff}
+  .lx-tk-l{flex:1;min-width:0;padding:16px 14px 15px 18px}
+  .lx-tk-l small{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.18em;color:#BDBDB6;font-weight:700}
+  .lx-tk-l small::before{content:"";width:16px;height:2px;background:var(--lx-lime);flex:none}
+  .lx-tk-l b{display:block;font-family:var(--lx-serif);font-weight:900;font-size:27px;line-height:1.15;margin-top:6px;color:#fff}
+  .lx-tk-l b em{font-style:normal;color:var(--lx-lime)}
+  .lx-tk-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .lx-tk-c span{font-size:12px;line-height:1.4;border:1px solid #555;border-radius:6px;padding:2px 8px;color:#fff}
+  .lx-tk-c .lx-tk-code{background:var(--lx-lime);border-color:var(--lx-lime);color:#171717;font-weight:700;letter-spacing:.05em}
+  .lx-tk-r{width:100px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:#fff!important;text-decoration:none!important;border-left:2px dashed #555}
+  .lx-tk-r i{width:38px;height:38px;border-radius:50%;background:var(--lx-lime);display:flex;align-items:center;justify-content:center}
+  .lx-tk-r svg{width:18px;height:18px;stroke:#171717;stroke-width:2.4;fill:none}
+  .lx-tk-n1,.lx-tk-n2{position:absolute;right:93px;width:16px;height:16px;border-radius:50%;background:var(--bg,#fff)}
+  .lx-tk-n1{top:-8px}.lx-tk-n2{bottom:-8px}
+  .lx-dock{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:900;max-width:520px;margin:0 auto;border-radius:20px;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;background:rgba(23,23,23,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(140%);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s;pointer-events:none}
+  .lx-dock.on{transform:none;opacity:1;pointer-events:auto}
+  .lx-dock-t{flex:1;min-width:0;line-height:1.25}
+  .lx-dock-t small{display:block;font-size:11px;letter-spacing:.1em;font-weight:700;color:#BDBDB6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lx-dock-t b{font-family:var(--lx-serif);font-weight:900;font-size:19px;color:#fff}
+  .lx-dock-t b em{font-style:normal;color:var(--lx-lime)}
+  .lx-dock-go{display:flex;align-items:center;gap:8px;border-radius:14px;padding:11px 12px 11px 16px;font-weight:700;font-size:15px;white-space:nowrap;background:var(--lx-lime);color:#171717!important;text-decoration:none!important}
+  .lx-dock-go svg{width:16px;height:16px;fill:none;stroke-width:2.4;stroke:currentColor}
+  @media (prefers-reduced-motion:reduce){.lx-dock{transition:none}}
   .lx-fac{margin-top:16px;padding-top:14px;border-top:1px solid #E2E2DD}
   .lx-fac-h{font-size:15px;font-weight:700;margin:0 0 6px;color:var(--lx-ink)}
   .lx-fac-g{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
@@ -2563,6 +2587,53 @@ const LX_KEYS = { "民宿":[["房型","room"],["入住人數","capacity"],["早�
   "包棟民宿":[["可住人數","capacity"],["房間配置","room"],["衛浴","bath"]],
   "飯店旅館":[["入住房型","room"],["交通","transport"],["停車","parking"]],
   "露營":[["帳型","tent"],["每帳人數","capacity"],["裝備","gear"]] };
+/* 12-06 Mika：訂房快捷（優惠票券＋浮動列）。優先序：Mika 專屬優惠 → 參考價格 → 先問空房 */
+const LX_DN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+const LX_LN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C7 4 3 7.2 3 11.2c0 3.6 3.2 6.6 7.5 7.1l-.5 2.7 3.4-2.6c4.3-.4 7.6-3.5 7.6-7.2C21 7.2 17 4 12 4z"/></svg>';
+function lxTicket(p){
+  const x={...p,...(LX_EXTRA[p.id]||{})}, d=dealOf(p.id), st=d&&status(d);
+  const code=x.code||(d&&d.type!=="團購"&&st==="code"?d.code:"");
+  const plain=h=>String(h||"").replace(/<[^>]+>/g,"").replace(/\[\[|\]\]/g,"").trim();
+  const nm=esc(String(x.name||p.title||"").split("｜")[0]);
+  const go=`<a class="lx-tk-r" href="#offer" data-goto=".lx-booksec"><i>${LX_DN}</i>看訂房方式</a>`;
+  const tk=(k,big,chips)=>`<div class="lx-tk"><div class="lx-tk-l"><small>${k}</small><b>${big}</b>${chips?`<div class="lx-tk-c">${chips}</div>`:""}</div>${go}<span class="lx-tk-n1"></span><span class="lx-tk-n2"></span></div>`;
+  const dk=(big,btn)=>`<div class="lx-dock" aria-hidden="true"><div class="lx-dock-t"><small>${nm}</small><b>${big}</b></div>${btn}</div>`;
+  const toOffer=lbl=>`<a class="lx-dock-go" href="#offer" data-goto=".lx-booksec" tabindex="-1">${lbl}${LX_DN}</a>`;
+  const note=plain(x.codeNote);
+  if(code||note){
+    const m=note.match(/(\d+(?:\.\d+)?)\s*折/), pk=/包棟/.test(note)?"包棟 ":"";
+    const big=m?`${pk}<em>${m[1]}</em> 折`:`<em>專屬</em>優惠`;
+    const rest=note.replace(/定價|享|包棟|輸入|折扣碼|優惠碼|\d+(?:\.\d+)?\s*折|[，,。\s]/g,"");
+    const chips=(code?`<span class="lx-tk-code">優惠碼 ${esc(code)}</span>`:"")+(rest.length>1?`<span>${esc(note)}</span>`:"");
+    return {tk:tk("MIKA 專屬優惠",big,chips), dk:dk(big,toOffer("訂房與優惠"))};
+  }
+  const pr=lxPrice(p);
+  if(pr){
+    const t=plain(pr.txt), m=t.match(/([\d,]+)/), lab=t.split(/約|[\d,]/)[0].trim();
+    const big=m?`約 <em>${Number(m[1].replace(/,/g,"")).toLocaleString("en-US")}</em> 起`:esc(t);
+    const chips=(lab?`<span>${esc(lab)}</span>`:"")+`<span>以官方為準</span>`;
+    return {tk:tk("參考價格",big,chips), dk:dk(big,toOffer("訂房方式"))};
+  }
+  const chips=(x.lineId?`<span>LINE ${esc(x.lineId)}</span>`:"")+(x.lineUrl&&COPY_TEXTS[p.id+"-ask"]?`<span>一鍵複製詢問訊息</span>`:"");
+  const hasLinks=(x.links||[]).some(l=>l.url);
+  const btn=x.lineUrl?`<a class="lx-dock-go" href="${x.lineUrl}" data-go="${p.id}-line" target="_blank" rel="noopener" tabindex="-1">LINE 詢問${LX_LN}</a>`
+    :(!hasLinks&&x.website)?`<a class="lx-dock-go" href="${x.website}" data-go="${p.id}-site" target="_blank" rel="noopener" tabindex="-1">官方網站 ↗</a>`:toOffer("訂房方式");
+  const big=x.lineUrl?"先問<em>空房</em>":"查<em>空房</em>與價格";
+  return {tk:tk("想住這間？",big,chips), dk:dk(x.lineUrl?"LINE 問<em>空房</em>":"查<em>空房</em>與價格",btn)};
+}
+let lxDockOff=null;
+function lxDockInit(art,html){
+  document.querySelectorAll(".lx-dock").forEach(n=>n.remove()); if(lxDockOff){ lxDockOff(); lxDockOff=null; }
+  const tkw=art.querySelector(".lx-tkwrap"), bk=art.querySelector(".lx-booksec"); if(!tkw||!bk) return;
+  art.insertAdjacentHTML("beforeend",html); const dock=art.querySelector(".lx-dock"); let st=null, raf=0;
+  if(typeof PROD!=="undefined"&&PROD) dock.querySelectorAll("a[data-go]").forEach(a=>{ if(!a.dataset.href) a.dataset.href=a.getAttribute("href"); a.setAttribute("href","/go/"+a.dataset.go+"/"); });
+  const upd=()=>{ raf=0; if(!tkw.isConnected){ off(); return; }
+    const vh=innerHeight, on=tkw.getBoundingClientRect().bottom<0&&bk.getBoundingClientRect().top>vh*.9;
+    if(on===st) return; st=on; dock.classList.toggle("on",on); dock.setAttribute("aria-hidden",on?"false":"true"); dock.querySelectorAll("a").forEach(a=>a.tabIndex=on?0:-1); };
+  const req=()=>{ if(!raf) raf=requestAnimationFrame(upd); };
+  const off=()=>{ removeEventListener("scroll",req); removeEventListener("resize",req); if(raf) cancelAnimationFrame(raf); };
+  addEventListener("scroll",req,{passive:true}); addEventListener("resize",req); lxDockOff=off; upd();
+}
 /* 11-28 Mika：詳細設施（完整住宿資訊裡：4 個重點＋「全部設施」從下方跳出清單，綠色勾勾） */
 const LX_FIC={pool:'<path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 14V5a1.5 1.5 0 0 1 3 0M14 14V5a1.5 1.5 0 0 1 3 0M8 9h6"/>',
   mic:'<rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>',
@@ -2791,6 +2862,8 @@ function relayout(art, p){
   }
   if(info.children.length) frag.appendChild(info);
   if(basic) basic.h.remove();
+  /* 12-06 Mika：訂房快捷＝資訊框下方優惠票券＋底部浮動列 */
+  { const t=lxTicket(p); if(t){ frag.appendChild(mk("div","lx-tkwrap",t.tk)); setTimeout(()=>lxDockInit(art,t.dk),0); } }
   /* 4 文章目錄（之後填入） */
   const toc=mk("details","lx-toc"); toc.innerHTML=`<summary>文章目錄<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol></ol>`;
   frag.appendChild(toc);
