@@ -147,7 +147,18 @@ def post_entry(pid, s, old_tags):
     return f"  {{ {body}, render:{render} }},"
 
 # 正式名稱修正（後台還是舊名稱時，網站自動換成正式名稱）
-NAME_FIX = {"r9": [("R9 貨櫃屋", "HOTEL R9 The Yard")]}
+NAME_FIX = {"r9": [("R9 貨櫃屋", "HOTEL R9 The Yard")], "cuncyue": [("宜蘭五星溫泉酒店", "村却國際溫泉酒店")]}
+# 網址代號修正（後台 slug 沒填、文件 id 是亂碼時，網站用這個好記的網址）
+SLUG_FIX = {"xqba7m04i95vvn3gn86j": "cuncyue"}
+# 團購方案（後台還沒有團購欄位前，先填在這裡）。時間用台灣時間；plans＝[方案名, 說明, 團購價, 原價(0=不顯示)]
+GROUP = {
+    "cuncyue": dict(start="2026-12-09T00:00:00+08:00", end="2026-12-24T23:59:59+08:00",
+        title="村却國際溫泉酒店｜冬季家庭團購", tag="2 大送 2 小", hl="2 大送 2 小（0～11 歲）・平日每房價格",
+        plans=[["一泊一食", "含百匯早午餐", 6400, 0], ["一泊二食", "含百匯早午餐＋晚餐", 7900, 0]],
+        perks=["升等家庭客房，平日限量升等星隅客房", "傳藝中心門票＋星空酒吧券"],
+        stay="2027/2/28", note="假日、連假需加價，完整內容以團購頁面為準。",
+        link="https://tlathena.ec-hotel.net/webhotel-v4/0761/rmProjects/0367/lucky"),
+}
 
 # 商家已同意、照片全由商家提供的住宿（後台「照片來源」沒填時也自動標註）
 CREDIT_DEFAULT = {}
@@ -175,7 +186,7 @@ def replace_block(src, name, body):
 
 def main(path):
     docs = json.load(open(path, encoding="utf-8"))
-    stays = [(d["data"].get("slug") or d["id"], clean(d["data"])) for d in docs if plain(d["data"].get("name"))]
+    stays = [(SLUG_FIX.get(d["data"].get("slug") or d["id"], d["data"].get("slug") or d["id"]), clean(d["data"])) for d in docs if plain(d["data"].get("name"))]
     stays.sort(key=lambda x: -(x[1].get("order") or 0))
     src = SRC.read_text(encoding="utf-8")
     old_tags = {m.group(1): json.loads(m.group(2)) for m in re.finditer(r'\{ id:"([^"]+)".*?tags:(\[[^\]]*\])', src)}
@@ -185,6 +196,11 @@ def main(path):
             pass
         else:
             posts.append(post_entry(pid, s, old_tags.get(pid)))
+        if pid in GROUP:
+            g = GROUP[pid]
+            deals.append(f'  {{ post:{js(pid)}, type:"團購", start:Date.parse({js(g["start"])}), end:Date.parse({js(g["end"])}), '
+                         f'title:{js(g["title"])}, tag:{js(g["tag"])}, hl:{js(g["hl"])}, plans:{js(g["plans"])}, perks:{js(g["perks"])}, '
+                         f'stay:{js(g["stay"])}, note:{js(g["note"])}, link:{js(g["link"])}, perk:"" }},')
         if ok(s.get("code")) and s.get("deal") not in ("已結束",):
             note = plain(s.get("codeNote")).replace("輸入折扣碼享 ", "").replace("輸入折扣碼享", "")
             line = f"專屬折扣碼 {s['code'].strip()}" + (f" · {note}" if note else "")
