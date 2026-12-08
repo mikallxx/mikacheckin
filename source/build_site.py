@@ -17,6 +17,12 @@ HOME_DESC = "Mika 的住宿開箱攻略：看完 IG 影片，在這裡看房型�
 # posts that are live (title / description / cover for share previews)
 POSTS = [
     {
+        "id": "cuncyue",
+        "title": "村却國際溫泉酒店｜房內景觀雙湯池、早餐供應到12:30、眺望百萬夜景",
+        "desc": "宜蘭羅東最高的五星級溫泉酒店，房內雙湯池、免費遊戲區、一泊二食百匯，冬季限時團購 2 大送 2 小。",
+        "image": "img/cuncyue/01.jpg",
+    },
+    {
         "id": "Papoaharbor",
         "title": "帕鉑候工所｜高雄鹽埕超高評價親子飯店！港務局宿舍改造的復古工業風旅店",
         "desc": "位置在大港橋、駁二一帶，輕軌站就在附近，搭車移動很方便。",

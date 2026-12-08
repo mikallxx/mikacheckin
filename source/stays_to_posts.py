@@ -207,7 +207,7 @@ NEARBY_ADD = {"cuncyue": [
 ROOM_FIX = {"yunxiu": "四人房×2、雙人房×3", "jinshi": "四人房×1、雙人房×4"}
 
 # Mika 在對話中說「可以上線」的住宿（後台狀態還沒改成已上線時，網站仍當作已上線）
-LIVE = {"guipu", "hakuna", "yunxiu", "Papoaharbor"}
+LIVE = {"guipu", "hakuna", "yunxiu", "Papoaharbor", "cuncyue"}
 
 # Mika 自拍（已加浮水印）的封面：就算後台「照片來源」寫商家，也不標「照片提供」
 OWN_PHOTO = {"cuncyue", "yunxiu", "guipu", "Papoaharbor", "paboshe"}  # 雲岫 11-28 改用 Mika 自拍照（浮水印），不再標照片提供
