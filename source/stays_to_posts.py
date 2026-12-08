@@ -84,11 +84,12 @@ def post_entry(pid, s, old_tags):
     p["textCover"] = s.get("cover") or ["#F2C230", "#C98A1A", "#4A3410"]
     p["motif"] = s.get("motif") or "mount"
     p["host"] = host_of(s)
-    if s.get("photo") in ("缺照片", "等商家授權"): p["soon"] = True
+    if s.get("photo") in ("缺照片", "等商家授權") and not (ROOT / "img" / pid / "01.jpg").exists(): p["soon"] = True
     for k in ("code", "lineUrl", "lineId", "video", "gRating", "gCount", "gDate", "mapUrl", "website", "breakfast", "priceDate", "priceLevel", "phone"):
         if ok(s.get(k)): p[k] = str(s[k]).strip()
     if pid in LINE_FIX: p["lineUrl"] = LINE_FIX[pid]
     if pid in PHONE_FIX: p["phone"] = PHONE_FIX[pid]
+    if pid in GALLERY: p["gal"] = GALLERY[pid]
     if pid in ROOM_FIX: p["roomCount"] = ROOM_FIX[pid]
     for k in ("codeNote", "price", "roomsIntro", "spaces", "facilityText", "kitchen", "breakfastText", "dinner", "nearbyIntro", "priceBtn"):
         if ok(s.get(k)): p[k] = md(s[k])
@@ -150,6 +151,12 @@ def post_entry(pid, s, old_tags):
 NAME_FIX = {"r9": [("R9 貨櫃屋", "HOTEL R9 The Yard")], "cuncyue": [("宜蘭五星溫泉酒店", "村却國際溫泉酒店")]}
 # 網址代號修正（後台 slug 沒填、文件 id 是亂碼時，網站用這個好記的網址）
 SLUG_FIX = {"xqba7m04i95vvn3gn86j": "cuncyue"}
+# 左右滑動相簿（12-09）：sec＝放在哪個大標底下
+GALLERY = {
+    "cuncyue": [dict(sec="設施與餐食", title="頂樓星空酒吧", imgs=["img/cuncyue/02.jpg", "img/cuncyue/03.jpg", "img/cuncyue/04.jpg"],
+        text="晚上來村却頂樓的星空酒吧，可以坐在戶外喝杯調酒、吃點宵夜，順便看看羅東夜景。想看夕陽可以傍晚來，白天天氣好時，還能遠遠看到龜山島。",
+        note="住客低消 每人 NT$400＋10% 服務費｜本次團購 可折抵酒吧消費 NT$200")],
+}
 # 團購方案（後台還沒有團購欄位前，先填在這裡）。時間用台灣時間；plans＝[方案名, 說明, 團購價, 原價(0=不顯示)]
 GROUP = {
     "cuncyue": dict(start="2026-12-09T00:00:00+08:00", end="2026-12-24T23:59:59+08:00",
@@ -173,7 +180,7 @@ ROOM_FIX = {"yunxiu": "四人房×2、雙人房×3", "jinshi": "四人房×1、�
 LIVE = {"guipu", "hakuna", "yunxiu", "Papoaharbor"}
 
 # Mika 自拍（已加浮水印）的封面：就算後台「照片來源」寫商家，也不標「照片提供」
-OWN_PHOTO = {"yunxiu", "guipu", "Papoaharbor", "paboshe"}  # 雲岫 11-28 改用 Mika 自拍照（浮水印），不再標照片提供
+OWN_PHOTO = {"cuncyue", "yunxiu", "guipu", "Papoaharbor", "paboshe"}  # 雲岫 11-28 改用 Mika 自拍照（浮水印），不再標照片提供
 
 def default_ask(s):
     t = f"您好，我是從「Mika今晚住這裡」看到{s['name'].strip()}的資訊！\n\n想詢問＿＿月＿＿日\n＿＿位大人、＿＿位小孩，是否還有空房？"
