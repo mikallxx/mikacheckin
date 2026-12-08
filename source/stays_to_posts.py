@@ -153,7 +153,10 @@ NAME_FIX = {"r9": [("R9 貨櫃屋", "HOTEL R9 The Yard")], "cuncyue": [("宜蘭�
 SLUG_FIX = {"xqba7m04i95vvn3gn86j": "cuncyue"}
 # 左右滑動相簿（12-09）：sec＝放在哪個大標底下
 GALLERY = {
-    "cuncyue": [dict(sec="設施與餐食", title="頂樓星空酒吧", imgs=["img/cuncyue/02.jpg", "img/cuncyue/03.jpg", "img/cuncyue/04.jpg"],
+    "cuncyue": [dict(sec="房型與空間", title="雙面大景觀星隅客房", ratio="4/3", imgs=[f"img/cuncyue/s{i}.jpg" for i in range(1, 8)],
+        text="約 18 坪，兩張雙人床，房內有雙湯池。兩面都是大窗，躺在床上、泡湯、連上廁所都看得到蘭陽平原。",
+        note="買這次團購專案，平日（週一～四）有機會直接升等這間（限量，跨年、春節除外）"),
+        dict(sec="設施與餐食", title="頂樓星空酒吧", imgs=["img/cuncyue/02.jpg", "img/cuncyue/03.jpg", "img/cuncyue/04.jpg"],
         text="晚上來村却頂樓的星空酒吧，可以坐在戶外喝杯調酒、吃點宵夜，順便看看羅東夜景。想看夕陽可以傍晚來，白天天氣好時，還能遠遠看到龜山島。",
         note="住客低消 每人 NT$400＋10% 服務費｜本次團購 可折抵酒吧消費 NT$200")],
 }
