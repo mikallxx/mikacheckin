@@ -1134,6 +1134,12 @@
   .lx-gb-t{font-family:var(--lx-serif);font-weight:900;font-size:21px;line-height:1.4;margin:10px 0 2px!important;color:#171717}
   .lx-gb-sub{font-size:14px;color:#555;margin:0 0 14px!important}
   .lx-gb-sub b{background:var(--lx-lime);color:#171717;padding:1px 6px;border-radius:4px}
+  .lx-gb-time{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+  .lx-gb-time>div{background:#171717;color:#fff;border-radius:14px;padding:12px 14px}
+  .lx-gb-time small{display:block;font-size:12px;color:#BDBDB6;letter-spacing:.06em;font-weight:700}
+  .lx-gb-time b{display:block;font-family:var(--lx-serif);font-weight:900;font-size:19px;line-height:1.3;margin-top:3px;color:#fff;white-space:nowrap}
+  .lx-gb-time em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;margin-top:6px;color:#BDBDB6}
+  .lx-gb-time .cd em{background:var(--lx-lime);color:#171717;border-radius:6px;padding:1px 8px}
   .lx-gb-plans{display:grid;gap:10px}
   .lx-gb-plan{background:#fff;border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .lx-gb-plan p{margin:0!important;font-weight:700;font-size:16px;color:#171717}.lx-gb-plan p small{display:block;font-weight:400;font-size:12.5px;color:#888;margin-top:2px}
@@ -1681,7 +1687,7 @@ const posts = ALL_POSTS.filter(p=>(SHOW_SAMPLES||!p.sample) && !(PROD && p.draft
 const D=864e5, H=36e5, t0=Date.now();
 const deals = [
   /* <後台產生：優惠> */
-  { post:"cuncyue", type:"團購", start:Date.parse("2026-12-09T00:00:00+08:00"), end:Date.parse("2026-12-24T23:59:59+08:00"), title:"村却國際溫泉酒店｜冬季家庭團購", tag:"2 大送 2 小", hl:"2 大送 2 小（0～11 歲）・平日每房價格", plans:[["一泊一食", "含百匯早午餐", 6400, 0], ["一泊二食", "含百匯早午餐＋晚餐", 7900, 0]], perks:["升等家庭客房，平日限量升等星隅客房", "傳藝中心門票＋星空酒吧券"], stay:"2027/2/28", note:"假日、連假需加價，完整內容以團購頁面為準。", link:"https://tlathena.ec-hotel.net/webhotel-v4/0761/rmProjects/0367/lucky", perk:"" },
+  { post:"cuncyue", type:"團購", start:Date.parse("2026-12-09T00:00:00+08:00"), end:Date.parse("2026-12-24T23:59:59+08:00"), title:"村却國際溫泉酒店｜冬季家庭團購", tag:"2 大送 2 小", hl:"2 大送 2 小（0～11 歲）・平日每房價格", plans:[["一泊一食", "含百匯早午餐", 6400, 0], ["一泊二食", "含百匯早午餐＋晚餐", 7900, 0]], perks:["升等家庭客房，平日限量升等星隅客房", "傳藝中心門票＋星空酒吧券"], stay:"2027/2/28", stayNote:"含跨年過年", note:"假日、連假需加價，完整內容以團購頁面為準。", link:"https://tlathena.ec-hotel.net/webhotel-v4/0761/rmProjects/0367/lucky", perk:"" },
   { post:"hangwang", type:"折扣碼", start:0, end:Infinity, code:"MIKA888", line:"專屬折扣碼 MIKA888 · 包棟定價 75 折" },
   { post:"hakuna", type:"折扣碼", start:0, end:Infinity, code:"mikamika", line:"專屬折扣碼 mikamika · 12人以上包棟享定價7折" },
   { post:"xushu", type:"折扣碼", start:0, end:Infinity, code:"AR55t9g", line:"專屬折扣碼 AR55t9g · 95 折" },
@@ -2648,10 +2654,11 @@ function lxGroupCard(p){
     :`<a class="lx-gb-go" href="${d.link}" data-go="${p.id}-group" target="_blank" rel="noopener">前往團購頁面 ↗</a>`;
   return `<div class="lx-gb"><div class="lx-gb-k">Mika 團購方案<span class="lx-gb-st">${pill}</span></div>
     <p class="lx-gb-t">${esc(d.title)}</p>${hl?`<p class="lx-gb-sub">${hl}</p>`:""}
+    <div class="lx-gb-time"><div class="cd"><small>限時團購</small><b>${md(d.start)}～${md(d.end)}</b><em>${st==="soon"?`${md(d.start)}（${WK[sd.getDay()]}）開團`:(left<=1?"今天截止":`剩 ${left} 天`)}</em></div><div><small>入住期間</small><b>${d.stayFrom?esc(d.stayFrom):md(d.start)}～${esc(String(d.stay||"").replace(/^(\d{4})\//,""))}</b><em>${esc([(String(d.stay||"").match(/^(\d{4})\//)||[])[1]?String(d.stay).match(/^(\d{4})/)[1]:"",d.stayNote||""].filter(Boolean).join("・"))||"&nbsp;"}</em></div></div>
     <div class="lx-gb-plans">${plans}</div>
     ${(d.perks||[]).length?`<p class="lx-gb-h">專屬加碼</p><ul class="lx-gb-ul">${d.perks.map(t=>`<li>${CK}<span>${esc(t)}</span></li>`).join("")}</ul>`:""}
     ${btn}
-    <p class="lx-gb-s">團購${st==="soon"?` ${md(d.start)}～`:"至 "}${md(d.end)}（${WK[ed.getDay()]}）${d.stay?`・入住至 ${esc(d.stay)}`:""}${d.note?`<br>${esc(d.note)}`:""}</p></div>`;
+    ${d.note?`<p class="lx-gb-s">${esc(d.note)}</p>`:""}</div>`;
 }
 let lxDockOff=null;
 function lxDockInit(art,html){
