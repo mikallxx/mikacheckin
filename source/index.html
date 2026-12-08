@@ -2369,6 +2369,7 @@ function renderSimple(p){
   const KITCHEN={"露營":"開伙與烤肉","飯店旅館":"廚房與交誼廳","民宿":"廚房"}[p.cat]||"廚房與烤肉區";
   const tagRow=(t,l)=>l&&l.length?`<div class="fm-row"><span class="fm-tag">${t}</span><p>${l.map((x,i)=>`<span class="nw">${x}${i<l.length-1?"、":""}</span>`).join("")}</p></div>`:"";
   const veg=v=>v?`<span class="nw">（有素食）</span>`:"";
+  const galFm=(p.gal||[]).some(g=>g.sec==="設施與餐食"); // 有照片相簿時，不再重複顯示設施／早晚餐文字
   const info=[["名稱",name],["地址",p.address],[camp?"每帳人數":"人數",p.capacity&&`<span class="nw">${p.capacity}</span>`],["入住／退房",p.checkin],["停車",p.parkingText],["早餐",p.breakfastInfo],
     ["房價",p.price||(p.cat==="包棟民宿"?"包棟價格請直接向民宿詢問":`請直接向${host}詢問`)],
     ["Mika 專屬優惠",p.codeNote&&`${p.codeNote}${p.codeCond?`<span class="cond">※${p.codeCond}</span>`:""}`]].filter(x=>x[1]);
@@ -2440,11 +2441,11 @@ function renderSimple(p){
     <!-- 5 設施與餐食 -->
     ${hasFm?`<h2>設施與餐食</h2>
     <div class="fm">
-      ${fac?`<h3 class="fm-h">${camp?"營區設施":"室內外設施"}</h3>${p.facilityText?`<p>${p.facilityText}</p>`:""}
+      ${fac&&!galFm?`<h3 class="fm-h">${camp?"營區設施":"室內外設施"}</h3>${p.facilityText?`<p>${p.facilityText}</p>`:""}
       ${(p.indoor&&p.indoor.length)||(p.outdoor&&p.outdoor.length)?`<div class="fm-tags">${tagRow(camp?"公共":"室內",p.indoor)}${tagRow(camp?"營區":"戶外",p.outdoor)}</div>`:""}`:""}
       ${p.kitchen?`<h3 class="fm-h">${KITCHEN}</h3><p>${p.kitchen}</p>`:""}
-      ${p.breakfastText?`<h3 class="fm-h">${p.breakfast==="有附早餐"?"住宿附早餐":p.breakfast==="可加購"?"早餐可加購":"早餐"}</h3><p>${p.breakfastText}${veg(p.breakfastVeg)}</p>`:""}
-      ${p.dinner?`<section class="fm-card" aria-label="晚餐"><h3 class="fm-h">${/附|含/.test(p.dinner)&&!/加購/.test(p.dinner)?"晚餐":"晚餐可加購"}</h3><p>${p.dinner}${veg(p.dinnerVeg)}</p></section>`:""}
+      ${p.breakfastText&&!galFm?`<h3 class="fm-h">${p.breakfast==="有附早餐"?"住宿附早餐":p.breakfast==="可加購"?"早餐可加購":"早餐"}</h3><p>${p.breakfastText}${veg(p.breakfastVeg)}</p>`:""}
+      ${p.dinner&&!galFm?`<section class="fm-card" aria-label="晚餐"><h3 class="fm-h">${/附|含/.test(p.dinner)&&!/加購/.test(p.dinner)?"晚餐":"晚餐可加購"}</h3><p>${p.dinner}${veg(p.dinnerVeg)}</p></section>`:""}
       ${xs(4)}
     </div>`:""}
 
@@ -2690,7 +2691,8 @@ function lxGallery(art,p){
   (p.gal||[]).forEach(g=>{
     const sec=[...art.querySelectorAll("h2.lx-chap")].find(h=>h.textContent.includes(g.sec)); const host=sec?sec.closest("section")||sec.parentElement:null; if(!host) return;
     const n=g.imgs.length, box=document.createElement("div"); box.className="lx-gl";
-    box.style.setProperty("--gl-r",g.ratio||"16/9"); box.innerHTML=`${g.title?`<h3 class="lx-sub">${esc(g.title)}</h3>`:""}<div class="lx-gl-w"><div class="lx-gl-t">${g.imgs.map((u,i)=>`<figure class="lx-gl-s"><img src="${u}" srcset="${u.replace(/\.jpg$/,"_s.jpg")} 800w, ${u} 1600w" sizes="(max-width:700px) 100vw, 700px" alt="${esc((g.title||p.title.split("｜")[0])+" "+(i+1))}" loading="lazy" decoding="async"></figure>`).join("")}</div>${n>1?`<span class="lx-gl-n">1 / ${n}</span><button type="button" class="lx-gl-b p" aria-label="上一張">‹</button><button type="button" class="lx-gl-b x" aria-label="下一張">›</button>`:""}</div>${n>1?`<div class="lx-gl-d">${g.imgs.map((_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div>`:""}${g.caps?`<p class="lx-gl-cap" aria-live="polite"><b>${esc(g.caps[0][0]||"")}</b>${esc(g.caps[0][1]||"")}</p>`:""}${g.text?`<p class="lx-gl-p">${esc(g.text)}</p>`:""}${g.note?`<p class="lx-gl-note">${esc(g.note)}</p>`:""}`;
+    const vn=/^早餐/.test(g.title||"")&&p.breakfastVeg?"早餐有提供素食餐點":/^晚餐/.test(g.title||"")&&p.dinnerVeg?"晚餐有提供素食餐點":"", gNote=[g.note,vn].filter(Boolean).join("｜");
+    box.style.setProperty("--gl-r",g.ratio||"16/9"); box.innerHTML=`${g.title?`<h3 class="lx-sub">${esc(g.title)}</h3>`:""}<div class="lx-gl-w"><div class="lx-gl-t">${g.imgs.map((u,i)=>`<figure class="lx-gl-s"><img src="${u}" srcset="${u.replace(/\.jpg$/,"_s.jpg")} 800w, ${u} 1600w" sizes="(max-width:700px) 100vw, 700px" alt="${esc((g.title||p.title.split("｜")[0])+" "+(i+1))}" loading="lazy" decoding="async"></figure>`).join("")}</div>${n>1?`<span class="lx-gl-n">1 / ${n}</span><button type="button" class="lx-gl-b p" aria-label="上一張">‹</button><button type="button" class="lx-gl-b x" aria-label="下一張">›</button>`:""}</div>${n>1?`<div class="lx-gl-d">${g.imgs.map((_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div>`:""}${g.caps?`<p class="lx-gl-cap" aria-live="polite"><b>${esc(g.caps[0][0]||"")}</b>${esc(g.caps[0][1]||"")}</p>`:""}${g.text?`<p class="lx-gl-p">${esc(g.text)}</p>`:""}${gNote?`<p class="lx-gl-note">${esc(gNote)}</p>`:""}`;
     host.appendChild(box);
     const t=box.querySelector(".lx-gl-t"), dots=[...box.querySelectorAll(".lx-gl-d i")], cnt=box.querySelector(".lx-gl-n");
     const cur=()=>Math.round(t.scrollLeft/t.clientWidth); const cap=box.querySelector(".lx-gl-cap"); let ci=0;
