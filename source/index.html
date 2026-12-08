@@ -2653,7 +2653,7 @@ function lxGroupCard(p){
   const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>';
   const plans=d.plans.map(([n,sub,pr,orig])=>`<div class="lx-gb-plan"><p>${esc(n)}${sub?`<small>${esc(sub)}</small>`:""}</p><div class="pr">${orig?`<s>原價 $${Number(orig).toLocaleString("en-US")}</s>`:""}<b>$${Number(pr).toLocaleString("en-US")}</b>${orig>pr?`<em>省 $${(orig-pr).toLocaleString("en-US")}</em>`:""}</div></div>`).join("");
   const hl=d.hl?esc(d.hl).replace(esc(d.tag||"@@"),`<b>${esc(d.tag)}</b>`):"";
-  const btn=st==="soon"?`<span class="lx-gb-go lx-gb-wait">${md(d.start)} 開團，先收藏這篇</span>`
+  const btn=st==="soon"?`<span class="lx-gb-go lx-gb-wait">${md(d.start)}（${WK[sd.getDay()]}）開團</span>`
     :`<a class="lx-gb-go" href="${d.link}" data-go="${p.id}-group" target="_blank" rel="noopener">前往團購頁面 ↗</a>`;
   return `<div class="lx-gb"><div class="lx-gb-k">Mika 團購方案<span class="lx-gb-st">${pill}</span></div>
     <p class="lx-gb-t">${esc(d.title)}</p>${hl?`<p class="lx-gb-sub">${hl}</p>`:""}
@@ -2661,7 +2661,7 @@ function lxGroupCard(p){
     <div class="lx-gb-plans">${plans}</div>
     ${(d.perks||[]).length?`<p class="lx-gb-h">專屬加碼</p><ul class="lx-gb-ul">${d.perks.map(t=>`<li>${CK}<span>${esc(t)}</span></li>`).join("")}</ul>`:""}
     ${btn}
-    ${d.note?`<p class="lx-gb-s">${esc(d.note)}</p>`:""}</div>`;
+    ${d.note?`<p class="lx-gb-s">${esc(d.note).replace(/。(?=.)/,"。<br>")}</p>`:""}</div>`;
 }
 let lxDockOff=null;
 function lxDockInit(art,html){
