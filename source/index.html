@@ -1145,6 +1145,7 @@
   .lx-gb-plan p{margin:0!important;font-weight:700;font-size:16px;color:#171717}.lx-gb-plan p small{display:block;font-weight:400;font-size:12.5px;color:#888;margin-top:2px}
   .lx-gb-plan .pr{text-align:right;white-space:nowrap}.lx-gb-plan .pr b{font-family:var(--lx-serif);font-weight:900;font-size:26px;color:#C0392B}
   .lx-gb-plan .pr s{display:block;font-size:12.5px;color:#999}
+  .lx-gb-plan .pr em{display:block;width:fit-content;margin-left:auto;font-style:normal;font-size:12px;font-weight:700;background:var(--lx-lime);color:#171717;border-radius:6px;padding:1px 8px;margin-top:2px}
   .lx-gb-h{font-size:13px;font-weight:700;color:#777;letter-spacing:.06em;margin:18px 0 8px!important}
   .lx-gb-ul{list-style:none;margin:0!important;padding:4px 16px!important;background:#fff;border-radius:14px}
   .lx-gb-ul li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:15px;color:#171717;border-bottom:1px solid #EEE;line-height:1.45;margin:0!important}.lx-gb-ul li:last-child{border:0}
@@ -1687,7 +1688,7 @@ const posts = ALL_POSTS.filter(p=>(SHOW_SAMPLES||!p.sample) && !(PROD && p.draft
 const D=864e5, H=36e5, t0=Date.now();
 const deals = [
   /* <後台產生：優惠> */
-  { post:"cuncyue", type:"團購", start:Date.parse("2026-12-09T00:00:00+08:00"), end:Date.parse("2026-12-24T23:59:59+08:00"), title:"村却國際溫泉酒店｜冬季家庭團購", tag:"2 大送 2 小", hl:"2 大送 2 小（0～11 歲）・平日每房價格", plans:[["一泊一食", "含百匯早午餐", 6400, 0], ["一泊二食", "含百匯早午餐＋晚餐", 7900, 0]], perks:["升等家庭客房，平日限量升等星隅客房", "傳藝中心門票＋星空酒吧券"], stay:"2027/2/28", stayNote:"含跨年過年", note:"假日、連假需加價。完整內容與專案說明，請以團購頁面為準。", link:"https://tlathena.ec-hotel.net/webhotel-v4/0761/rmProjects/0367/lucky", perk:"" },
+  { post:"cuncyue", type:"團購", start:Date.parse("2026-12-09T00:00:00+08:00"), end:Date.parse("2026-12-24T23:59:59+08:00"), title:"村却國際溫泉酒店｜冬季家庭團購", tag:"2 大送 2 小", hl:"2 大送 2 小（0～11 歲）・平日每房價格", plans:[["一泊一食", "含百匯早午餐", 6400, 11760], ["一泊二食", "含百匯早午餐＋晚餐", 7900, 14360]], perks:["升等家庭客房，平日限量升等星隅客房", "傳藝中心門票＋星空酒吧券"], stay:"2027/2/28", stayNote:"含跨年過年", note:"假日、連假需加價。完整內容與專案說明，請以團購頁面為準。", link:"https://tlathena.ec-hotel.net/webhotel-v4/0761/rmProjects/0367/lucky", perk:"" },
   { post:"hangwang", type:"折扣碼", start:0, end:Infinity, code:"MIKA888", line:"專屬折扣碼 MIKA888 · 包棟定價 75 折" },
   { post:"hakuna", type:"折扣碼", start:0, end:Infinity, code:"mikamika", line:"專屬折扣碼 mikamika · 12人以上包棟享定價7折" },
   { post:"xushu", type:"折扣碼", start:0, end:Infinity, code:"AR55t9g", line:"專屬折扣碼 AR55t9g · 95 折" },
@@ -2617,7 +2618,7 @@ function lxTicket(p){
       return {tk:tk("MIKA 團購・即將開團",`<em>${md(d.start)}</em>（${WK[sd.getDay()]}）開團`,`<span class="lx-tk-code">每房 ${min} 起</span>${d.tag?`<span>${esc(d.tag)}</span>`:""}`).replace("看訂房方式","看團購內容"),
         dk:dk(`<em>${md(d.start)}</em> 開團`,toOffer("看團購內容"))}; }
     const left=lxDaysLeft(d), lt=left<=1?"今天截止":`剩 ${left} 天`;
-    return {tk:tk("MIKA 團購・進行中",`每房 <em>${min}</em><small class="lx-tk-qi">起</small>`,`<span class="lx-tk-code">${lt}</span>${d.tag?`<span>${esc(d.tag)}</span>`:""}`).replace("看訂房方式","看團購方案").replace('<small>MIKA 團購・進行中','<small class="lx-tk-live">MIKA 團購・進行中'),
+    return {tk:tk("MIKA 團購・進行中",`每房 <em>${min}</em><small class="lx-tk-qi">起</small>`,`<span class="lx-tk-code">${lt}</span>${d.tag?`<span>${esc(d.tag)}</span>`:""}${lxSave(d)?`<span>現省 ${lxSave(d)} 起</span>`:""}`).replace("看訂房方式","看團購方案").replace('<small>MIKA 團購・進行中','<small class="lx-tk-live">MIKA 團購・進行中'),
       dk:dk(`每房 <em>${min}</em> 起`,goG("搶團購")).replace(`<small>${nm}</small>`,`<small>${nm}・團購${lt}</small>`)};
   }
   const note=plain(x.codeNote);
@@ -2643,12 +2644,13 @@ function lxTicket(p){
   return {tk:tk("想住這間？",big,chips), dk:dk(x.lineUrl?"LINE 問<em>空房</em>":"查<em>空房</em>與價格",btn)};
 }
 function lxGroup(p){ const d=dealOf(p.id); if(!d||d.type!=="團購"||!d.plans) return null; const st=status(d); return st==="ended"?null:{d,st}; }
+function lxSave(d){ const v=d.plans.filter(q=>q[3]>q[2]).map(q=>q[3]-q[2]); return v.length?Math.min(...v).toLocaleString("en-US"):""; }
 function lxDaysLeft(d){ return Math.max(1,Math.ceil((d.end-Date.now())/D)); }
 function lxGroupCard(p){
   const g=lxGroup(p); if(!g) return ""; const {d,st}=g, WK="日一二三四五六", sd=new Date(d.start), ed=new Date(d.end);
   const left=lxDaysLeft(d), pill=st==="soon"?`${md(d.start)}（${WK[sd.getDay()]}）開團`:`進行中・${left<=1?"今天截止":"剩 "+left+" 天"}`;
   const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>';
-  const plans=d.plans.map(([n,sub,pr,orig])=>`<div class="lx-gb-plan"><p>${esc(n)}${sub?`<small>${esc(sub)}</small>`:""}</p><div class="pr">${orig?`<s>原價 $${Number(orig).toLocaleString("en-US")}</s>`:""}<b>$${Number(pr).toLocaleString("en-US")}</b></div></div>`).join("");
+  const plans=d.plans.map(([n,sub,pr,orig])=>`<div class="lx-gb-plan"><p>${esc(n)}${sub?`<small>${esc(sub)}</small>`:""}</p><div class="pr">${orig?`<s>原價 $${Number(orig).toLocaleString("en-US")}</s>`:""}<b>$${Number(pr).toLocaleString("en-US")}</b>${orig>pr?`<em>省 $${(orig-pr).toLocaleString("en-US")}</em>`:""}</div></div>`).join("");
   const hl=d.hl?esc(d.hl).replace(esc(d.tag||"@@"),`<b>${esc(d.tag)}</b>`):"";
   const btn=st==="soon"?`<span class="lx-gb-go lx-gb-wait">${md(d.start)} 開團，先收藏這篇</span>`
     :`<a class="lx-gb-go" href="${d.link}" data-go="${p.id}-group" target="_blank" rel="noopener">前往團購頁面 ↗</a>`;
