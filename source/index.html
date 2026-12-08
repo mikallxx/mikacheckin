@@ -1128,6 +1128,7 @@
   .lx-tk-l b .lx-tk-qi{font-family:var(--lx-sans);font-size:14px;font-weight:500;color:#BDBDB6;margin-left:4px;letter-spacing:0;display:inline}
   .lx-tk-l b .lx-tk-qi::before{display:none}
   .lx-tk-l small.lx-tk-live::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--lx-lime);box-shadow:0 0 0 4px rgba(199,240,0,.2);margin-left:2px}
+  .lx-cmeta .lx-cgrp{color:#C0392B;font-weight:700}
   .lx-gb{background:#F4F4F1;border-radius:20px;padding:22px 18px 20px;margin:6px 0 14px}
   .lx-gb-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;color:#666}
   .lx-gb-st{background:#171717;color:var(--lx-lime);font-size:12px;border-radius:99px;padding:4px 10px;white-space:nowrap}
@@ -1701,6 +1702,8 @@ const deals = [
   { post:"s4", type:"團購", start:t0-30*D, end:t0-3*D,
     title:"池上稻田民宿秋收團（示範）", perk:"這檔已經結束，可以追蹤 IG 等下一檔。", code:"", link:"#" },
 ];
+/* 12-08 Mika：團購中／即將開團的住宿排最前面（結束後回到原本順序） */
+{ const g=p=>deals.some(d=>d.post===p.id&&d.type==="團購"&&status(d)!=="ended")?0:1; const o=posts.map((p,i)=>[p,i]).sort((a,b)=>g(a[0])-g(b[0])||a[1]-b[1]).map(x=>x[0]); posts.splice(0,posts.length,...o); }
 const LABEL={live:"團購中",code:"折扣碼",soon:"即將開團",ended:"已結束"};
 const dealOf=id=>deals.find(d=>d.post===id);
 function status(d,now=Date.now()){ if(now<d.start) return "soon"; if(now>d.end) return "ended"; return d.type==="團購"?"live":"code"; }
@@ -1925,13 +1928,14 @@ function thumb(p, extraStyle=""){
 /* 卡片照片左下角標籤：團購進行中優先，其次有效優惠碼；沒有就不放 */
 function cardTag(p){
   const st=deals.filter(d=>d.post===p.id).map(d=>status(d));
-  return st.includes("live")?"團購中":st.includes("code")?"專屬優惠":"";
+  const gs=deals.filter(d=>d.post===p.id&&d.type==="團購").map(d=>status(d));
+  return st.includes("live")?"團購中":gs.includes("soon")?"即將開團":st.includes("code")?"專屬優惠":"";
 }
 function lxCard(p, cls){
   const [h,s]=splitTitle(p.title), tg=cardTag(p);
   const th=thumb(p).replace(/<\/div>$/, tg?`<span class="lx-ptag">${tg}</span></div>`:"</div>");
-  const prC=lxPrice(p), lv=prC&&prC.lv?String(prC.lv).replace(/[^$]/g,""):"";
-  const meta=(lv||prC)?`<p class="lx-cmeta">${lv?`<b class="lx-lv" aria-label="價位 ${lv.length} 級">${"$".repeat(lv.length)}<i>${"$".repeat(3-lv.length)}</i></b>`:""}${prC?`<span>參考價 ${prC.txt.replace(/<[^>]+>/g,"")}</span>`:""}</p>`:"";
+  const gpC=lxGroup(p), prC=gpC?{txt:`團購 每房 ${Math.min(...gpC.d.plans.map(q=>q[2])).toLocaleString("en-US")} 起`,lv:0,grp:1}:lxPrice(p), lv=prC&&prC.lv?String(prC.lv).replace(/[^$]/g,""):"";
+  const meta=(lv||prC)?`<p class="lx-cmeta">${lv?`<b class="lx-lv" aria-label="價位 ${lv.length} 級">${"$".repeat(lv.length)}<i>${"$".repeat(3-lv.length)}</i></b>`:""}${prC?`<span${prC.grp?' class="lx-cgrp"':""}>${prC.grp?"":"參考價 "}${prC.txt.replace(/<[^>]+>/g,"")}</span>`:""}</p>`:"";
   if(cls==="lx-card") return `<a class="lx-card" href="${postLink(p.id)}" data-id="${p.id}">${th}<div class="lx-cb"><h3 class="lx-ct">${esc(h)}</h3>${s?`<p class="lx-cs">${esc(s)}</p>`:""}${meta}<div class="lx-cfoot"><span class="lx-more-go" aria-hidden="true">觀看更多 <span class="lx-arr">→</span></span></div></div></a>`;
   return `<a class="${cls}" href="${postLink(p.id)}">${th}<h3 class="lx-ct">${esc(h)}</h3>${s?`<p class="lx-cs">${esc(s)}</p>`:""}</a>`;
 }
