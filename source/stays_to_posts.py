@@ -113,6 +113,10 @@ def post_entry(pid, s, old_tags):
     if rules: p["rules"] = rules
     nb = [{k: (str(n.get(k) or "").strip()) for k in ("name", "group", "drive", "dist", "url")} for n in s.get("nearby", []) if plain(n.get("name"))]
     for n in nb: n["name"] = html.escape(n["name"], quote=False)
+    for fx in NEARBY_ADD.get(pid, []):  # 補充的附近景點：同名就覆寫距離，沒有就加在後面
+        hit = next((n for n in nb if n["name"] == fx["name"]), None)
+        if hit: hit.update({k: v for k, v in fx.items() if v})
+        else: nb.append({k: fx.get(k, "") for k in ("name", "group", "drive", "dist", "url")})
     if nb: p["nearby"] = nb
     links = [{"type": l.get("type") or "訂房平台", "label": html.escape(plain(l.get("label")) or auto_label(l), quote=False), "url": l["url"].strip()}
              for l in s.get("links", []) if ok(l.get("url"))]
@@ -189,6 +193,14 @@ LINE_FIX = {"guipu": "https://line.me/R/ti/p/@gp123"}
 # 電話（後台還沒有電話欄位前，先填在這裡；後台有 phone 欄位時也會讀）
 PHONE_FIX = {}
 # 房間配置（後台只有描述、沒有各房型間數時，網站以這裡為準）
+# 附近景點補充（後台沒填的，Mika 2026-12-09 確認：沒照片就用原本的列表）
+NEARBY_ADD = {"cuncyue": [
+    dict(name="羅東夜市", dist="約 800 公尺"),
+    dict(name="國立傳統藝術中心", group="景點"),
+    dict(name="羅東林業文化園區", group="景點", dist="約 1.2 公里"),
+    dict(name="羅東運動公園", group="景點"),
+    dict(name="中興文化創意園區", group="景點"),
+]}
 ROOM_FIX = {"yunxiu": "四人房×2、雙人房×3", "jinshi": "四人房×1、雙人房×4"}
 
 # Mika 在對話中說「可以上線」的住宿（後台狀態還沒改成已上線時，網站仍當作已上線）
