@@ -185,7 +185,8 @@ GROUP = {
         title="村却國際溫泉酒店｜冬季家庭團購", tag="2 大送 2 小", hl="2 大送 2 小（0～11 歲）・平日每房價格",
         plans=[["一泊一食", "含百匯早午餐", 6400, 11760], ["一泊二食", "含百匯早午餐＋晚餐", 7900, 14360]],
         perks=["升等家庭客房，平日限量升等星隅客房", "每房傳藝中心門票 2 張＋每位成人星空酒吧券 1 張", "贈當日壽星蛋糕（請於加價購註明）"],
-        stay="2027/2/28", stayNote="含跨年過年", note="假日、連假需加價。完整內容與專案說明，請以團購頁面為準。",
+        stay="2027/2/28", stayNote="含跨年過年", warn="超過 2 大 2 小或小孩超過 11 歲，需加人加價。沒有加床服務，請自行評估床位睡不睡得下。",
+        note="假日、連假需加價。完整內容與專案說明，請以團購頁面為準。",
         link="https://tlathena.ec-hotel.net/webhotel-v4/0761/rmProjects/0367/lucky"),
 }
 
@@ -237,7 +238,7 @@ def main(path):
             g = GROUP[pid]
             deals.append(f'  {{ post:{js(pid)}, type:"團購", start:Date.parse({js(g["start"])}), end:Date.parse({js(g["end"])}), '
                          f'title:{js(g["title"])}, tag:{js(g["tag"])}, hl:{js(g["hl"])}, plans:{js(g["plans"])}, perks:{js(g["perks"])}, '
-                         f'stay:{js(g["stay"])}, stayNote:{js(g.get("stayNote",""))}, note:{js(g["note"])}, link:{js(g["link"])}, perk:"" }},')
+                         f'stay:{js(g["stay"])}, stayNote:{js(g.get("stayNote",""))}, warn:{js(g.get("warn",""))}, note:{js(g["note"])}, link:{js(g["link"])}, perk:"" }},')
         if ok(s.get("code")) and s.get("deal") not in ("已結束",):
             note = plain(s.get("codeNote")).replace("輸入折扣碼享 ", "").replace("輸入折扣碼享", "")
             line = f"專屬折扣碼 {s['code'].strip()}" + (f" · {note}" if note else "")
