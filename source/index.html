@@ -3104,5 +3104,8 @@ if(location.hash.startsWith("#cat-")){
   if(cats.includes(c)){ setCat(c); setTimeout(()=>document.getElementById("list-anchor").scrollIntoView(),60); }
 }
 </script>
+<script>/* 12-09 健檢：IG／FB／LINE 內建瀏覽器有時不理會「開新分頁」，點了沒反應 → 在這些 App 裡改成同一頁開啟 */
+(function(){if(!/Instagram|FBAN|FBAV|FB_IAB|Line\/|Threads|Barcelona/i.test(navigator.userAgent))return;
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;a.removeAttribute("target");},true);})();</script>
 </body>
 </html>
