@@ -2000,7 +2000,7 @@ function lxCard(p, cls){
   const [h,s]=splitTitle(p.title), tg=cardTag(p);
   const th=thumb(p).replace(/<\/div>$/, tg?`<span class="lx-ptag">${tg}</span></div>`:"</div>");
   const gpC=lxGroup(p), prC=gpC?{txt:`團購 每房 ${Math.min(...gpC.d.plans.map(q=>q[2])).toLocaleString("en-US")} 起`,lv:0,grp:1}:lxPrice(p), lv=prC&&prC.lv?String(prC.lv).replace(/[^$]/g,""):"";
-  const meta=(lv||prC)?`<p class="lx-cmeta">${lv?`<b class="lx-lv" aria-label="價位 ${lv.length} 級">${"$".repeat(lv.length)}<i>${"$".repeat(3-lv.length)}</i></b>`:""}${prC&&prC.grp?`<span class="lx-cgrp"><b class="lx-cgrp-t">${gpC.st==="soon"?"即將開團・"+lxSoonTxt(gpC.d):"限時團購・剩 "+lxDaysLeft(gpC.d)+" 天"}</b><span class="lx-cgrp-p">每房 <b>${Math.min(...gpC.d.plans.map(q=>q[2])).toLocaleString("en-US")}</b> 起</span></span>`:prC?`<span>參考價 ${prC.txt.replace(/<[^>]+>/g,"")}</span>`:""}</p>`:"";
+  const meta=(lv||prC)?`<p class="lx-cmeta">${lv?`<b class="lx-lv" aria-label="價位 ${lv.length} 級">${"$".repeat(lv.length)}<i>${"$".repeat(3-lv.length)}</i></b>`:""}${prC&&prC.grp?`<span class="lx-cgrp"><b class="lx-cgrp-t">${gpC.st==="soon"?"即將開團・"+lxSoonTxt(gpC.d):"限時團購・"+lxLeftTxt(lxDaysLeft(gpC.d))}</b><span class="lx-cgrp-p">每房 <b>${Math.min(...gpC.d.plans.map(q=>q[2])).toLocaleString("en-US")}</b> 起</span></span>`:prC?`<span>參考價 ${prC.txt.replace(/<[^>]+>/g,"")}</span>`:""}</p>`:"";
   if(cls==="lx-card") return `<a class="lx-card" href="${postLink(p.id)}" data-id="${p.id}">${th}<div class="lx-cb"><h3 class="lx-ct">${esc(h)}</h3>${s?`<p class="lx-cs">${esc(s)}</p>`:""}${meta}<div class="lx-cfoot"><span class="lx-more-go" aria-hidden="true">觀看更多 <span class="lx-arr">→</span></span></div></div></a>`;
   return `<a class="${cls}" href="${postLink(p.id)}">${th}<h3 class="lx-ct">${esc(h)}</h3>${s?`<p class="lx-cs">${esc(s)}</p>`:""}</a>`;
 }
@@ -2687,7 +2687,7 @@ function lxTicket(p){
     if(st==="soon"){ const sd=new Date(d.start);
       return {tk:tk("MIKA 團購・即將開團",`<em>${md(d.start)}</em>（${WK[sd.getDay()]}）開團`,`<span class="lx-tk-code">每房 ${min} 起</span>${d.tag?`<span>${esc(d.tag)}</span>`:""}`).replace("看訂房方式","看團購內容"),
         dk:dk(`<em>${md(d.start)}</em> 開團`,toOffer("看團購內容"))}; }
-    const left=lxDaysLeft(d), lt=left<=1?"今天截止":`剩 ${left} 天`;
+    const left=lxDaysLeft(d), lt=lxLeftTxt(left);
     return {tk:tk("MIKA 團購・進行中",`每房 <em>${min}</em><small class="lx-tk-qi">起</small>`,`<span class="lx-tk-code">${lt}</span>${d.tag?`<span>${esc(d.tag)}</span>`:""}${lxSave(d)?`<span>現省 ${lxSave(d)} 起</span>`:""}`).replace("看訂房方式","看團購方案").replace('<small>MIKA 團購・進行中','<small class="lx-tk-live">MIKA 團購・進行中'),
       dk:dk(`每房 <em>${min}</em> 起`,goG("搶團購")).replace(`<small>${nm}</small>`,`<small>${nm}・團購${lt}</small>`)};
   }
@@ -2716,10 +2716,13 @@ function lxTicket(p){
 function lxGroup(p){ const d=dealOf(p.id); if(!d||d.type!=="團購"||!d.plans) return null; const st=status(d); return st==="ended"?null:{d,st}; }
 function lxSave(d){ const v=d.plans.filter(q=>q[3]>q[2]).map(q=>q[3]-q[2]); return v.length?Math.min(...v).toLocaleString("en-US"):""; }
 function lxSoonTxt(d){ const n=Math.ceil((new Date(d.start).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/D); return n<=0?"今天開團":n===1?"明天開團":`${n} 天後開團`; }
-function lxDaysLeft(d){ return Math.max(1,Math.ceil((d.end-Date.now())/D)); }
+/* 12-22 Mika：照台灣日曆算，今天是截止日→今天截止、明天是截止日→明天截止，其餘「剩 N 天」= 截止日 − 今天 */
+function lxTwDay(t){ return Math.floor((t+8*36e5)/D); }
+function lxDaysLeft(d){ return Math.max(0,lxTwDay(d.end)-lxTwDay(Date.now())); }
+function lxLeftTxt(n){ return n<=0?"今天截止":n===1?"明天截止":"剩 "+n+" 天"; }
 function lxGroupCard(p){
   const g=lxGroup(p); if(!g) return ""; const {d,st}=g, WK="日一二三四五六", sd=new Date(d.start), ed=new Date(d.end);
-  const left=lxDaysLeft(d), pill=st==="soon"?"即將開團":`進行中・${left<=1?"今天截止":"剩 "+left+" 天"}`;
+  const left=lxDaysLeft(d), pill=st==="soon"?"即將開團":`進行中・${lxLeftTxt(left)}`;
   const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>';
   const plans=d.plans.map(([n,sub,pr,orig])=>`<div class="lx-gb-plan"><p>${esc(n)}${sub?`<small>${esc(sub)}</small>`:""}</p><div class="pr">${orig?`<s>原價 $${Number(orig).toLocaleString("en-US")}</s>`:""}<b>$${Number(pr).toLocaleString("en-US")}</b>${orig>pr?`<em>省 $${(orig-pr).toLocaleString("en-US")}</em>`:""}</div></div>`).join("");
   const hl=d.hl?esc(d.hl).replace(esc(d.tag||"@@"),`<b>${esc(d.tag)}</b>`):"";
@@ -2727,7 +2730,7 @@ function lxGroupCard(p){
     :`<a class="lx-gb-go" href="${d.link}" data-go="${p.id}-group" target="_blank" rel="noopener">前往團購頁面 ↗</a>`;
   return `<div class="lx-gb"><div class="lx-gb-k">Mika 團購方案<span class="lx-gb-st">${pill}</span></div>
     <p class="lx-gb-t">${esc(d.title)}</p>${hl?`<p class="lx-gb-sub">${hl}</p>`:""}
-    <div class="lx-gb-time"><div class="cd"><small>限時團購</small><b>${md(d.start)}～${md(d.end)}</b><em>${st==="soon"?lxSoonTxt(d):(left<=1?"今天截止":`剩 ${left} 天`)}</em></div><div><small>入住期間</small><b>${d.stayFrom?esc(d.stayFrom):md(d.start)}～${esc(String(d.stay||"").replace(/^(\d{4})\//,""))}</b><em>${esc([(String(d.stay||"").match(/^(\d{4})\//)||[])[1]?String(d.stay).match(/^(\d{4})/)[1]:"",d.stayNote||""].filter(Boolean).join("・"))||"&nbsp;"}</em></div></div>
+    <div class="lx-gb-time"><div class="cd"><small>限時團購</small><b>${md(d.start)}～${md(d.end)}</b><em>${st==="soon"?lxSoonTxt(d):lxLeftTxt(left)}</em></div><div><small>入住期間</small><b>${d.stayFrom?esc(d.stayFrom):md(d.start)}～${esc(String(d.stay||"").replace(/^(\d{4})\//,""))}</b><em>${esc([(String(d.stay||"").match(/^(\d{4})\//)||[])[1]?String(d.stay).match(/^(\d{4})/)[1]:"",d.stayNote||""].filter(Boolean).join("・"))||"&nbsp;"}</em></div></div>
     <div class="lx-gb-plans">${plans}</div>
     ${d.warn?`<p class="lx-gb-w"><b>加人須知</b>${esc(d.warn)}</p>`:""}
     ${(d.perks||[]).length?`<p class="lx-gb-h">專屬加碼</p><ul class="lx-gb-ul">${d.perks.map(t=>`<li>${CK}<span>${esc(t)}</span></li>`).join("")}</ul>`:""}
